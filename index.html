@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KPI Chi nhánh tháng 12/2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Bố cục: sân khấu 1920×1080 co giãn theo màn hình, 4 slide; cùng hệ màu, font, thẻ KPI và tab nhà máy như Dashboard SXKD T10 */
+:root{--green:#009D48;--green-d:#00753A;--green-m:#5BBF86;--green-l:#E6F5EC;--navy:#364185;--navy-d:#242C63;--navy-m:#8A91C3;--navy-l:#ECEEF7;--ink:#1F2547;--muted:#62688A;--line:#DEE1EC;--bg:#F4F5F9;--card:#FFFFFF;--zebra:#F3FAF6;--soft:#EEF0F6;--amber:#F59E0B;--amber-d:#A86200;--amber-l:#FEF2D9;--grey:#C5C9D8;--host:#D9DDEA;--f:'Barlow','Segoe UI',Arial,sans-serif;color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--host);font-family:var(--f);color:var(--ink)}
+.stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:50% 50%;background:var(--bg);box-shadow:0 10px 40px rgba(36,44,99,.25);overflow:hidden}
+.slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s}
+.slide.on{opacity:1;visibility:visible}
+
+/* Header */
+.hd{position:absolute;left:0;right:0;top:0;height:112px;background:var(--card);display:flex;align-items:center;padding:0 40px;gap:28px}
+.hd::after{content:'';position:absolute;left:0;right:0;bottom:-4px;height:4px;background:linear-gradient(90deg,var(--green) 0 62%,var(--navy) 62% 100%)}
+.logo{height:66px;display:flex;align-items:center}
+.logo img{height:66px;width:auto;display:block}
+.lt{display:flex;flex-direction:column;line-height:1.05}
+.lt b{font-size:34px;font-weight:700;color:var(--navy);letter-spacing:.5px}
+.lt span{font-size:14px;color:var(--green-d);font-weight:600}
+.sep{width:1px;height:58px;background:var(--line)}
+.ttl h1{font-size:38px;font-weight:700;color:var(--navy);line-height:1.1}
+.ttl p{font-size:19px;color:var(--muted);margin-top:4px}
+.tabs{margin-left:auto;display:flex;background:var(--navy-l);border-radius:999px;padding:5px}
+.tabs button{font:600 18px var(--f);color:var(--navy);background:none;border:0;padding:10px 22px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s;white-space:nowrap}
+.tabs button.on{background:var(--navy);color:#fff}
+.tabs button small{font-size:15px;font-weight:700;margin-left:6px;opacity:.75}
+.tabs button:focus-visible,.nav button:focus-visible,.cchips button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+
+/* Body & footer */
+.bd{position:absolute;top:116px;bottom:58px;left:0;right:0;padding:22px 40px 14px;display:grid;gap:22px}
+#s1 .bd{grid-template-rows:252px 1fr 132px}
+#s2 .bd{grid-template-rows:318px 1fr}
+#s3 .bd{grid-template-rows:88px 1fr}
+#s4 .bd{grid-template-rows:1fr 236px}
+.ft{position:absolute;left:0;right:0;bottom:0;height:58px;background:var(--card);border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 40px;font-size:16px;color:var(--muted)}
+.ft b{color:var(--navy);font-weight:600}
+.nav{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:58px;display:flex;align-items:center;gap:16px;z-index:5}
+.nav button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--navy);font:700 22px var(--f);cursor:pointer;line-height:1}
+.nav button:hover{background:var(--navy);color:#fff}
+.dots{display:flex;gap:10px}
+.dots i{width:11px;height:11px;border-radius:50%;background:var(--grey);cursor:pointer;transition:all .25s}
+.dots i.on{background:var(--green);width:30px;border-radius:6px}
+
+/* KPI cards */
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:18px}
+.kpi{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px 14px 22px;display:flex;flex-direction:column;overflow:hidden}
+.kpi::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--navy)}
+.kpi.neg::before{background:var(--amber)}
+.kpi.pos{border-color:#BFE6CF}
+.kpi.pos::before{background:var(--green)}
+.k-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:19px;font-weight:600}
+.k-top small{font-size:15px;color:var(--muted);font-weight:500;white-space:nowrap}
+.k-val{font-size:48px;font-weight:700;color:var(--navy);line-height:1.1;margin-top:4px;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.neg .k-val{color:var(--amber-d)}
+.pos .k-val{color:var(--green-d)}
+.badge{align-self:flex-start;margin-top:8px;font-size:16px;font-weight:600;padding:4px 12px;border-radius:999px;background:var(--navy-l);color:var(--navy);white-space:nowrap}
+.neg .badge{background:var(--amber-l);color:var(--amber-d)}
+.pos .badge{background:var(--green);color:#fff}
+.k-bot{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.meta{font-size:15px;color:var(--muted);display:grid;grid-template-columns:auto auto;column-gap:10px;row-gap:1px;line-height:1.35}
+.meta b{color:var(--ink);font-weight:600;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ring{width:78px;height:78px;flex:none}
+
+/* Panels */
+.row{display:grid;gap:22px;min-height:0}
+.pn{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 20px 12px;display:flex;flex-direction:column;min-height:0;min-width:0}
+.pn-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px}
+.pn-h h3{font-size:20px;font-weight:600;color:var(--navy);white-space:nowrap}
+.pn-h h3 small{font-size:15px;color:var(--muted);font-weight:500;margin-left:6px}
+.lg{display:flex;gap:14px;font-size:14.5px;color:var(--muted);flex-wrap:wrap;justify-content:flex-end}
+.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.cv{flex:1;min-height:0;position:relative}
+svg text{font-family:var(--f);font-variant-numeric:tabular-nums}
+.vl{font-size:15px;font-weight:600;fill:var(--ink)}
+.gl{font-size:17px;font-weight:600;fill:var(--navy)}
+.gs{font-size:14px;font-weight:500;fill:var(--muted)}
+.axis{stroke:#B9BED3;stroke-width:1.2}
+
+/* Chips */
+.chip{font-size:15px;font-weight:600;padding:3px 11px;border-radius:999px;background:var(--navy-l);color:var(--navy);white-space:nowrap;display:inline-block}
+.chip.good,.chip.tx{background:var(--green-l);color:var(--green-d)}
+.chip.warn,.chip.t11{background:var(--amber-l);color:var(--amber-d)}
+.chip.na{background:var(--soft);color:var(--muted)}
+.chip.moc{background:var(--navy-l);color:var(--navy)}
+.chip.ct{background:var(--navy);color:#fff}
+
+/* Slide 1: dải quy đổi */
+.ops{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.op{background:var(--card);border:1px solid var(--line);border-radius:12px;display:grid;grid-template-columns:200px repeat(4,1fr);align-items:stretch;padding:14px 0}
+.op>div{padding:0 18px;display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0}
+.op>div+div{border-left:1px solid var(--line)}
+.op .nm b{font-size:20px;color:var(--navy)}
+.op .nm span{font-size:15px;color:var(--muted)}
+.op label{font-size:15px;color:var(--muted);white-space:nowrap}
+.op strong{font-size:28px;font-weight:700;color:var(--ink);line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.op strong small{font-size:15px;font-weight:500;color:var(--muted);margin-left:4px}
+.op .chip{align-self:flex-start;font-size:13.5px;padding:2px 9px}
+
+/* Slide 2 */
+.shn{display:grid;grid-template-columns:1fr 400px;gap:28px;flex:1;min-height:0}
+.shs{display:grid;grid-template-rows:1fr 1fr;padding:14px 0 34px 28px;border-left:1px solid var(--line)}
+.sst{display:flex;align-items:center;gap:18px}
+.sst strong{font-size:46px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}
+.sst strong small{font-size:16px;font-weight:500;color:var(--muted);margin-left:5px}
+.sst div{display:flex;flex-direction:column;gap:6px}
+.sst span{font-size:15px;color:var(--muted)}
+.dm{display:flex;flex-direction:column;flex:1;justify-content:space-between;min-height:0}
+.dmr{display:grid;grid-template-columns:340px 1fr 1fr;column-gap:40px;align-items:center;padding:10px 0;border-bottom:1px solid var(--soft)}
+.dmr:last-child{border-bottom:0}
+.dmr.hd2{padding:0 0 6px}
+.dmr.hd2 b{font-size:18px;font-weight:700;padding-bottom:6px;border-bottom:3px solid}
+.ml b{display:block;font-size:19px;color:var(--navy);font-weight:600}
+.ml span{font-size:15px;color:var(--muted)}
+.dmc{display:flex;flex-direction:column;gap:6px;justify-content:center}
+.dmb{display:grid;grid-template-columns:44px 1fr;align-items:center;gap:8px;height:30px}
+.dmb label{font-size:15px;color:var(--muted);font-weight:600}
+.trk{display:flex;align-items:center;gap:10px;height:26px}
+.trk i{display:block;height:22px;border-radius:3px}
+.trk em{font-style:normal;font-size:21px;font-weight:700;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* Slide 3 */
+.sum{display:grid;grid-template-columns:250px 600px 1fr;gap:22px}
+.sb{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 20px;display:flex;flex-direction:column;justify-content:center;gap:7px;min-width:0}
+.sb h4{font-size:15px;font-weight:600;color:var(--muted)}
+.sb .big{display:flex;align-items:baseline;gap:10px}
+.sb .big strong{font-size:50px;font-weight:700;color:var(--navy);line-height:1;font-variant-numeric:tabular-nums}
+.sb .big span{font-size:17px;color:var(--muted);font-weight:500}
+.hbar{display:flex;height:24px;border-radius:5px;overflow:hidden}
+.hbar div{display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
+.hlg{display:flex;gap:18px;font-size:14.5px;color:var(--muted)}
+.hlg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.hlg b{color:var(--ink)}
+.cchips{display:flex;flex-wrap:wrap;gap:8px}
+.cchips button{font:600 15px var(--f);border:1px solid var(--line);background:var(--card);color:var(--navy);padding:5px 13px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}
+.cchips button b{margin-left:7px;color:var(--green-d);font-variant-numeric:tabular-nums}
+.cchips button:hover{border-color:var(--navy-m)}
+.cchips button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.cchips button.on b{color:#fff}
+.tk{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px}
+.tk th{background:var(--green);color:#fff;font-weight:600;padding:7px 10px;text-align:left;font-size:15px}
+.tk td{padding:4px 10px;border-bottom:1px solid var(--line);line-height:1.3;vertical-align:middle}
+.tk tr:nth-child(even) td{background:var(--zebra)}
+.tk td.id{font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+.tk td.ctd{font-weight:600;color:var(--navy)}
+.tk td.sp,.tk td.ph,.tk td.kl{color:var(--muted);font-size:14.5px}
+.tk td .chip{font-size:13.5px;padding:1px 8px;line-height:1.3}
+.tk tbody tr{transition:opacity .25s}
+.tk tbody tr.dim{opacity:.16}
+
+/* Slide 4 */
+.pl{display:grid;grid-template-columns:1fr 1fr;gap:22px;min-height:0}
+.pt{display:grid;grid-template-columns:62px 1fr 250px;gap:14px;align-items:start;padding:10px 0;border-bottom:1px solid var(--soft)}
+.pt .no{font:700 16px var(--f);color:#fff;border-radius:6px;text-align:center;padding:5px 0;font-variant-numeric:tabular-nums}
+.pt h4{font-size:17px;font-weight:600;line-height:1.3;color:var(--ink)}
+.pt p{font-size:15px;color:var(--muted);margin-top:3px;line-height:1.3}
+.pt .rt{display:flex;flex-wrap:wrap;gap:5px 6px;align-items:center}
+.pt .rt .chip{font-size:13.5px;padding:2px 9px}
+.pt .rt .nt{font-size:14px;color:var(--muted);flex-basis:100%;line-height:1.3}
+.rel{margin-top:12px}
+.rel h5{font-size:15px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.rel ul{list-style:none;display:grid;grid-template-columns:1fr;gap:5px}
+.rel li{display:grid;grid-template-columns:62px 1fr auto;gap:8px;align-items:center;font-size:14.5px;line-height:1.25}
+.rel li b{color:var(--navy);font-variant-numeric:tabular-nums}
+.rel li .chip{font-size:12.5px;padding:1px 8px}
+.tlw{display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px;flex:1;margin-top:4px}
+.tlc h5{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:700;margin-bottom:10px;padding-bottom:6px;border-bottom:3px solid}
+.tlc h5 small{font-size:14px;font-weight:600;color:var(--muted)}
+.ms{display:grid;grid-template-columns:30px 1fr;gap:10px;margin-bottom:10px}
+.ms i{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 15px var(--f);font-style:normal;color:#fff}
+.ms b{font-size:16px;font-weight:600;display:block;line-height:1.25;color:var(--ink)}
+.ms span{font-size:14.5px;color:var(--muted);line-height:1.3;display:block;margin-top:2px}
+
+/* Làm mờ theo tab nhà máy */
+.slide [data-u]{transition:opacity .3s}
+.slide[data-focus=sh1] .bd [data-u=tb2],.slide[data-focus=tb2] .bd [data-u=sh1]{opacity:.2}
+
+/* Motion */
+.bar{transform-box:fill-box;transform-origin:50% 100%;animation:gy .8s cubic-bezier(.2,.8,.2,1) both}
+.bar.neg{transform-origin:50% 0}
+.hb{transform-origin:0 50%;animation:gx .9s cubic-bezier(.2,.8,.2,1) both}
+.svhb{transform-box:fill-box;transform-origin:0 50%;animation:gx .9s cubic-bezier(.2,.8,.2,1) .3s both}
+.fade{animation:fd .6s ease both}
+.arc{animation:ring 1s cubic-bezier(.3,.7,.2,1) .2s both}
+.dn{animation:dn 1s cubic-bezier(.3,.7,.2,1) both}
+@keyframes gy{from{transform:scaleY(0)}}
+@keyframes gx{from{transform:scaleX(0)}}
+@keyframes fd{from{opacity:0}}
+@keyframes ring{from{stroke-dashoffset:var(--c)}}
+@keyframes dn{from{stroke-dasharray:0 var(--c)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.noanim *,.noanim *::before,.noanim *::after{animation:none!important;transition:none!important}
+
+@media print{
+ @page{size:A4 landscape;margin:0}
+ html,body{height:auto;overflow:visible;background:#fff}
+ .stage{position:static;transform:none!important;width:1920px;height:auto;box-shadow:none;background:none}
+ .slide{position:relative;width:1920px;height:1080px;opacity:1!important;visibility:visible!important;background:var(--bg);zoom:.584;break-after:page;page-break-after:always}
+ .nav{display:none}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+/* Bổ sung tháng 12 */
+.chip.new{background:var(--amber-l);color:var(--amber-d)}
+.chip.cont{background:var(--navy-l);color:var(--navy)}
+.chip.dl{background:var(--amber-l);color:var(--amber-d)}
+.thv{font-size:15px;font-weight:600;white-space:nowrap;margin-left:6px;font-variant-numeric:tabular-nums}
+.thv.ok{color:var(--green-d)}
+.thv.bad{color:var(--amber-d)}
+.ms .msn{font-style:normal;font-weight:600;color:var(--muted)}
+.ms .msn.w{color:var(--amber-d)}
+#s4 .pt{grid-template-columns:62px 1fr 290px;padding:8px 0;gap:12px}
+#s4 .pt p{margin-top:2px}
+#s4 .rel{margin-top:8px}
+#s4 .rel ul{gap:3px}
+#s4 .bd{grid-template-rows:1fr 218px}
+#s4 .ms{margin-bottom:6px}
+#s4 .tlc h5{margin-bottom:8px}
+#s4 .tlw{margin-top:0}
+.tk td{padding:5px 10px}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+
+<!-- SLIDE 1 -->
+<section class="slide" id="s1" data-focus="cn">
+ <header class="hd">
+  <div class="logo"></div><div class="sep"></div>
+  <div class="ttl"><h1>KPI tháng 12/2026 – chỉ tiêu SXKD</h1><p>Mục tiêu Chi nhánh giao, đối chiếu KPI tháng 11 và ước thực hiện tháng 11 của SH1</p></div>
+  <div class="tabs" role="tablist"><button class="on" data-u="cn">Toàn Chi nhánh</button><button data-u="sh1">NMĐ Sông Hậu 1</button><button data-u="tb2">NMĐ Thái Bình 2</button></div>
+ </header>
+ <div class="bd">
+  <div class="kpis" id="s1k"></div>
+  <div class="row" style="grid-template-columns:1fr 1fr 1fr">
+   <div class="pn"><div class="pn-h"><h3>Sản lượng điện<small>tr.kWh</small></h3><div class="lg" id="lg1"></div></div><div class="cv" id="s1a"></div></div>
+   <div class="pn"><div class="pn-h"><h3>Doanh thu<small>tỷ đồng</small></h3><div class="lg" id="lg2"></div></div><div class="cv" id="s1b"></div></div>
+   <div class="pn"><div class="pn-h"><h3>Lợi nhuận sau thuế<small>tỷ đồng</small></h3><div class="lg" id="lg3"></div></div><div class="cv" id="s1c"></div></div>
+  </div>
+  <div class="ops" id="s1d"></div>
+ </div>
+ <footer class="ft"><span>Nguồn: <b>KPI tháng 12/2026 (Mẫu số 01)</b>, duyệt 30/11/2026 · ước TH T11 SH1: <b>BC giao ban tháng 11/2026</b></span><span>1 / 4</span></footer>
+</section>
+
+<!-- SLIDE 2 -->
+<section class="slide" id="s2" data-focus="cn">
+ <header class="hd">
+  <div class="logo"></div><div class="sep"></div>
+  <div class="ttl"><h1>KPI tháng 12/2026 – kỹ thuật, vận hành</h1><p>Suất hao nhiệt và định mức kinh tế kỹ thuật theo nhà máy, giữ như KPI tháng 11</p></div>
+  <div class="tabs" role="tablist"><button class="on" data-u="cn">Toàn Chi nhánh</button><button data-u="sh1">NMĐ Sông Hậu 1</button><button data-u="tb2">NMĐ Thái Bình 2</button></div>
+ </header>
+ <div class="bd">
+  <div class="pn"><div class="pn-h"><h3>Suất hao nhiệt tại cân than máy cấp<small>kJ/kWh, cả nhà máy</small></h3><div class="lg"><span><i style="background:#364185;width:5px;height:16px;vertical-align:-3px"></i>KPI SH1</span><span><i style="background:#009D48;width:5px;height:16px;vertical-align:-3px"></i>KPI TB2</span><span><i style="background:#fff;border:3px solid #242C63;border-radius:50%"></i>Ước TH T11</span><span><i style="background:#5BBF86"></i>Dư địa</span></div></div>
+   <div class="shn"><div class="cv" id="s2a"></div><div class="shs" id="s2s"></div></div></div>
+  <div class="pn"><div class="pn-h"><h3>Định mức kinh tế kỹ thuật còn lại<small>KPI T12 = KPI T11</small></h3><div class="lg"><span><i style="background:#009D48;border-radius:50%"></i>Ước TH T11 SH1 đạt</span><span><i style="background:#F59E0B;border-radius:50%"></i>Chưa đạt</span></div></div><div class="dm" id="s2b"></div></div>
+ </div>
+ <footer class="ft"><span>Nguồn: <b>KPI tháng 12/2026 (Mẫu số 01)</b> · TH T11 SH1: <b>BC giao ban T11/2026</b>, số liệu 01–29/11 theo DCS</span><span>2 / 4</span></footer>
+</section>
+
+<!-- SLIDE 3 -->
+<section class="slide" id="s3">
+ <header class="hd">
+  <div class="logo"></div><div class="sep"></div>
+  <div class="ttl"><h1>Nhiệm vụ trọng tâm chung</h1><p>Mục 3.1 – theo đơn vị chủ trì, thời hạn, căn cứ giao và so với KPI tháng 11</p></div>
+  <div class="tabs" role="tablist" id="s3tabs"></div>
+ </header>
+ <div class="bd">
+  <div class="sum" id="s3s"></div>
+  <div class="pn" style="padding:12px 20px"><table class="tk" id="s3t"></table></div>
+ </div>
+ <footer class="ft"><span>Nguồn: <b>KPI Chi nhánh tháng 12/2026 (Mẫu số 01), duyệt 30/11/2026</b> · số định danh 500/KHA-KTKH/2026</span><span>3 / 4</span></footer>
+</section>
+
+<!-- SLIDE 4 -->
+<section class="slide" id="s4" data-focus="cn">
+ <header class="hd">
+  <div class="logo"></div><div class="sep"></div>
+  <div class="ttl"><h1>Nhiệm vụ trọng tâm của 02 nhà máy</h1><p>Mục 3.3 NMĐ Sông Hậu 1 và mục 3.2 NMĐ Thái Bình 2</p></div>
+  <div class="tabs" role="tablist"><button class="on" data-u="cn">Cả 02 NMĐ</button><button data-u="sh1">NMĐ Sông Hậu 1</button><button data-u="tb2">NMĐ Thái Bình 2</button></div>
+ </header>
+ <div class="bd">
+  <div class="pl" id="s4a"></div>
+  <div class="pn" data-u="tb2"><div class="pn-h"><h3>Mốc tiến độ thủ tục đất đai NMĐ Thái Bình 2<small>nhiệm vụ 3.2.2</small></h3></div><div class="tlw" id="s4b"></div></div>
+ </div>
+ <footer class="ft"><span>Nguồn: <b>KPI Chi nhánh tháng 12/2026 (Mẫu số 01), duyệt 30/11/2026</b></span><span>4 / 4</span></footer>
+</section>
+
+<div class="nav"><button id="prev" aria-label="Slide trước">‹</button><div class="dots" id="dots"></div><button id="next" aria-label="Slide sau">›</button></div>
+</div>
+
+<script>
+/* Logo PVPGB gốc: dán chuỗi data:image/png;base64,... vào LOGO_SRC (giữ nguyên file, không chỉnh sửa) */
+const LOGO_SRC = '';
+
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const C={g:'#009D48',gd:'#00753A',gm:'#5BBF86',n:'#364185',nd:'#242C63',nm:'#8A91C3',a:'#F59E0B',ad:'#A86200',al:'#FEF2D9',gr:'#C5C9D8',so:'#EEF0F6',mu:'#62688A'};
+function fmt(n,d=1){if(n==null)return '–';const s=Math.abs(n).toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d});return (n<0&&Math.abs(n)>=Math.pow(10,-d)/2?'−':'')+s}
+const sg=(n,d=1)=>(n>0?'+':'')+fmt(n,d);
+const pct=(a,b,d=1)=>sg((a/b-1)*100,d)+'%';
+const arrow=(a,b)=>a<b?'▼':'▲';
+
+/* ===== KPI THÁNG 12/2026 (Mẫu số 01, duyệt 30/11/2026) ===== */
+const K={
+ sl:{sh1:600.00,tb2:680.62},
+ dt:{sh1:1323.98,tb2:1387.26},
+ ln:{sh1:-168.95,tb2:12.02},
+ shn:{sh1:9576.56,tb2:10450},
+ td:{sh1:5.57,tb2:6.62},
+ cs:{sh1:[565,565],tb2:[554,554]},
+ dau:{sh1:[0.4,0.4],tb2:[0.8,0.8]},
+ dv:{sh1:10.2,tb2:7.2}
+};
+['sl','dt','ln'].forEach(k=>K[k].cn=+(K[k].sh1+K[k].tb2).toFixed(2));
+/* Đối chiếu: KPI tháng 11/2026 và ước TH tháng 11 của SH1 (BC giao ban T11/2026) */
+const K11={sl:{cn:1007.09,sh1:575.74,tb2:431.35},dt:{cn:2238.76,sh1:1280.11,tb2:958.65},ln:{cn:-11.16,sh1:-70.78,tb2:59.62}};
+const TH11={sl:{sh1:726.60},dt:{sh1:1590.46},ln:{sh1:32.30},shn:{sh1:9570.66},td:{sh1:[5.12]},cs:{sh1:[568.90,569.69]},dau:{sh1:[0.020,0.038]},dv:{sh1:[15.13]}};
+const DAYS=31;
+
+const TASKS=[
+ {id:'3.1.1',g:'c',t:'Cập nhật, hoàn thiện KH SXKD 2027 để các Ban Tập đoàn trình HĐTV phê duyệt (lưu ý điện mặt trời tại bãi thải xỉ SH1 do Petrovietnam giao)',sp:'KH SXKD năm 2027 của PVPGB',c:[],ph:'',h:'na',kl:'2394',prev:'3.1.1',rel:['sh1']},
+ {id:'3.1.2',g:'c',t:'Triển khai thủ tục lựa chọn tư vấn đánh giá, cấp chứng nhận ISO 9001, 14001 và 45001',sp:'Lựa chọn đơn vị tư vấn cấp chứng nhận ISO',c:['KTATMT'],ph:'',h:'na',kl:'2394',prev:'3.1.19'},
+ {id:'3.1.3',g:'c',t:'Hoàn thành LCNT và ký HĐ mua 1,8 triệu tấn than năm 2027–2028 cho NMĐ SH1',sp:'Ký kết HĐ mua 1,8 triệu tấn than 2027–2028 cho SH1',c:['TM'],ph:'',h:'na',kl:'2394',prev:'3.1.7',rel:['sh1']},
+ {id:'3.1.4',g:'c',t:'Hoàn thành phê duyệt đơn hàng, KHMS gói tư vấn thẩm tra định mức BDSC NMĐ TB2 và SH1',sp:'QĐ phê duyệt ĐH và KHMS gói tư vấn thẩm tra',c:['TM'],ph:'',h:'na',kl:'2394',prev:'3.1.12',rel:['sh1','tb2']},
+ {id:'3.1.5',g:'c',t:'Ký HĐ thẩm tra báo cáo KTKT và HĐ kiểm định kết cấu khung dầm gian Turbine 02 NMĐ cho cầu trục bổ sung BDSCĐK 2027',sp:'Hợp đồng thẩm tra báo cáo KTKT',c:['TM'],ph:'',h:'na',kl:'2394'},
+ {id:'3.1.6',g:'c',t:'Rà soát, hoàn thiện KHTTMS năm 2027 của 02 NMĐ',sp:'Dự thảo KHTTMS năm 2027 của 02 NMĐ',c:['KTKH'],ph:'',h:'na',kl:'2394',prev:'3.1.9'},
+ {id:'3.1.7',g:'c',t:'Sát hạch, đánh giá, xếp loại đội ngũ kỹ thuật, vận hành viên, nhân sự BDSC tại nhà máy',sp:'Kết quả sát hạch, đánh giá nhân sự của NM',c:['02 NMĐ'],ph:'',h:'na',kl:'2394',prev:'3.1.17'},
+ {id:'3.1.8',g:'c',t:'Hoàn thành sửa đổi biểu mẫu hợp đồng trong QĐMS 200',sp:'Biểu mẫu hợp đồng trong QĐMS 200 sửa đổi',c:['Tổ rà soát'],ph:'',h:'na',kl:'2394',prev:'3.1.4'},
+ {id:'3.1.9',g:'c',t:'Hoàn thành trình đề nghị thanh toán các hợp đồng của TB2 và SH1',sp:'Tờ trình ĐNTT các HĐ của 02 NMĐ',c:['TM'],ph:'TCKT, KTATMT',h:'na',kl:'2394',rel:['sh1','tb2']},
+ {id:'3.1.10',g:'c',t:'Thống nhất PVCV Hợp đồng bảo hiểm cho 02 NMĐ',sp:'PVCV Hợp đồng bảo hiểm cho 02 NMĐ',c:['TM'],ph:'KTATMT, 02 NMĐ',h:'na',kl:'2394',prev:'3.1.11'},
+ {id:'3.1.11',g:'c',t:'Hoàn thiện quy trình xử lý vật tư thu hồi của Chi nhánh',sp:'Quy trình xử lý vật tư thu hồi',c:['KTKH'],ph:'TCKT',h:'na',kl:'2394',prev:'3.1.14'},
+ {id:'3.1.12',g:'c',t:'Hoàn thiện đề án chuyển đổi mô hình Chi nhánh thành Công ty TNHH MTV, báo cáo Tập đoàn',sp:'Đề án chuyển đổi Chi nhánh thành Công ty TNHH MTV',c:['TCHC'],ph:'',h:'dl',hd:'30/6/2027',kl:'2394'},
+ {id:'3.1.13',g:'c',t:'Hoàn thiện báo cáo năm 2026 về hạng mục phát sinh, đột xuất chưa xác định khi phê duyệt KHTTMS',sp:'Báo cáo hằng tháng về các hạng mục phát sinh',c:['KTKH'],ph:'02 NMĐ',h:'tx',kl:'2251',prev:'3.1.10'},
+ {id:'3.1.14',g:'c',t:'Hoàn thành PVCV, trình duyệt đơn hàng các gói thầu VT BDSCĐK 2027 còn lại',sp:'PVCV các gói VT BDSCĐK 2027 còn lại được phê duyệt',c:['KTATMT','TM'],ph:'',h:'tx',kl:'2114',prev:'3.1.2'},
+ {id:'3.1.15',g:'c',t:'Rà soát định kỳ việc thực hiện công việc hằng tuần theo KPI các phòng CQCN',sp:'Tình hình thực hiện công việc hằng tuần',c:['TCHC'],ph:'',h:'tx',kl:'2114',prev:'3.1.3'},
+ {id:'3.1.16',g:'c',t:'Báo cáo Tập đoàn, đề xuất phương án triển khai HĐ LTMA dự án NMNĐ Ô Môn III và Ô Môn IV',sp:'Phương án phù hợp nhất để BDSC NMNĐ Ô Môn III và IV',c:[],ph:'',h:'na',kl:'',prev:'3.1.24'},
+ {id:'3.2.1',g:'tb2',t:'Trung tu NMĐ TB2: đôn đốc nhà thầu hoàn thiện nghiệm thu, quyết toán HĐ; tổ chức hội nghị tổng kết',sp:'Hoàn thành nghiệm thu, quyết toán HĐ; hội nghị tổng kết trung tu',c:['KTATMT'],ph:'',h:'na',kl:'2394'},
+ {id:'3.2.2',g:'tb2',t:'Hoàn thiện thủ tục thuê đất, cấp GCN quyền sử dụng đất các hạng mục công trình NMĐ TB2',sp:'Kết quả theo 05 mốc tiến độ bên dưới',c:['KTKH, TCKT, TCHC'],ph:'NMĐ TB2',h:'moc',kl:'2394',prev:'3.2.2'},
+ {id:'3.2.3',g:'tb2',t:'Thống nhất với tư vấn thẩm tra giải pháp xử lý dứt điểm bồi lắng cửa nhận nước làm mát',sp:'Giải pháp xử lý dứt điểm vấn đề bồi lắng',c:['KTATMT'],ph:'NMĐ TB2',h:'na',kl:'2394',prev:'3.2.4'},
+ {id:'3.2.4',g:'tb2',t:'Tiếp tục đàm phán với EVN/EPTC về gia hạn, sửa đổi PPA của NMĐ TB2',sp:'Biên bản làm việc, văn bản gia hạn, sửa đổi PPA',c:['TM'],ph:'',h:'na',kl:'2394',prev:'3.2.5'},
+ {id:'3.2.5',g:'tb2',t:'Trình hồ sơ kế hoạch SCĐK (đại tu tổ máy S1) phục vụ BDSCĐK năm 2028',sp:'Hồ sơ kế hoạch SCĐK 2028 của NMĐ TB2',c:['KTATMT'],ph:'NMĐ TB2',h:'na',kl:'2394'},
+ {id:'3.2.6',g:'tb2',t:'Thống nhất phương án tư vấn, lắp đặt hệ thống lấy mẫu tự động tại NMĐ TB2',sp:'Phương án tư vấn, lắp đặt hệ thống lấy mẫu tự động',c:['KTATMT'],ph:'',h:'na',kl:'2394'},
+ {id:'3.3.1',g:'sh1',t:'Xây dựng phương án đầu tư điện mặt trời trên quỹ đất bãi thải xỉ',sp:'Báo cáo đánh giá nghiên cứu phương án đầu tư ĐMT trên bãi thải xỉ',c:['NMĐ SH1'],ph:'',h:'na',kl:'CV2399'},
+ {id:'3.3.2',g:'sh1',t:'Báo cáo Tập đoàn các vấn đề về Hợp đồng thu gom, xử lý tro xỉ, thạch cao; khảo sát thị trường, nhu cầu tiêu thụ, giá bán và khả năng thu gom xử lý',sp:'Báo cáo Tập đoàn về Hợp đồng thu gom, xử lý tro xỉ, thạch cao',c:['TM'],ph:'',h:'na',kl:'2394',prev:'3.3.2'},
+ {id:'3.3.3',g:'sh1',t:'Thuê tư vấn có năng lực tìm nguyên nhân gốc, giải pháp xử lý triệt để bục ống lò hơi',sp:'Thuê đơn vị tư vấn xử lý vấn đề bục ống lò hơi',c:['KTATMT','NMĐ SH1'],ph:'',h:'na',kl:'2394'}
+];
+const KLO=['2394','2251','2114','CV2399'];
+const KL={'2394':'TBKL 2394 · BGĐ 16/11','2251':'TBKL 2251 · BGĐ 02/11','2114':'TBKL 2114 · BGĐ 21/10','CV2399':'CV 2399/CNPĐ-KTKH · 19/11'};
+const KLS={'2394':'TBKL 2394','2251':'TBKL 2251','2114':'TBKL 2114','CV2399':'CV 2399'};
+const HN={tx:'Thường xuyên',na:'Chưa ghi hạn',moc:'Theo mốc'};
+const hl=x=>x.h==='dl'?'Hạn '+x.hd:HN[x.h];
+const pv=x=>x.prev?`<span class="chip cont">Tiếp nối ${x.prev}</span>`:`<span class="chip new">Mới</span>`;
+const MS=[
+ {n:1,t:'Gia hạn thời gian sử dụng khu đất 8,6 ha',a:'Hoàn thành trong Quý IV/2026',p:'q4'},
+ {n:2,t:'Bàn giao tuyến đường giao thông Km 4+026 – Km 7+244 cho địa phương',a:'Có văn bản trình cấp thẩm quyền quyết định trong tháng 12/2026',p:'t12'},
+ {n:3,t:'Bàn giao tuyến đường dây điện 35 kV',a:'Bám sát, đôn đốc Tổng công ty Điện lực miền Bắc và EVN xin chủ trương tiếp nhận',p:'ot',note:'Chưa ghi mốc thời gian'},
+ {n:4,t:'Thuê đất trạm bơm, tuyến ống nước ngọt từ sông Diêm Hộ về Nhà máy',a:'Nộp lại hồ sơ xin thuê đất trên dịch vụ công quốc gia trong Quý IV/2026',p:'q4'},
+ {n:5,t:'Đường dây 10 kV (nay là 22 kV) cấp điện trạm bơm nước ngọt sau dịch chuyển',a:'Xác định đơn vị thuộc UBND tỉnh Hưng Yên chủ trì bàn giao tuyến 22 kV cho NMNĐ TB2',p:'ot',note:'Mốc ghi trong KPI: tháng 11/2026'}
+];
+const cnt=f=>TASKS.filter(f).length;
+
+/* ===== THÀNH PHẦN ===== */
+function ring(r){
+ if(!r) return '';
+ const L=201.06;
+ if(r.split!=null){
+  const l1=r.split/100*L;
+  return `<svg class="ring" viewBox="0 0 80 80"><circle cx="40" cy="40" r="32" fill="none" stroke="#E7E9F1" stroke-width="8"/>
+  <circle class="dn" cx="40" cy="40" r="32" fill="none" stroke="${C.n}" stroke-width="8" stroke-dasharray="${l1} ${L-l1}" transform="rotate(-90 40 40)" style="--c:${L}"/>
+  <circle class="dn" cx="40" cy="40" r="32" fill="none" stroke="${C.g}" stroke-width="8" stroke-dasharray="${L-l1} ${l1}" stroke-dashoffset="${-l1}" transform="rotate(-90 40 40)" style="--c:${L};animation-delay:.25s"/>
+  <text x="40" y="35" text-anchor="middle" font-size="10.5" font-weight="600" fill="${C.mu}">SH1 : TB2</text>
+  <text x="40" y="52" text-anchor="middle" font-size="16" font-weight="700" fill="${C.n}">${Math.round(r.split)} : ${100-Math.round(r.split)}</text></svg>`;
+ }
+ const l1=Math.min(r.p,100)/100*L;
+ return `<svg class="ring" viewBox="0 0 80 80"><circle cx="40" cy="40" r="32" fill="none" stroke="#E7E9F1" stroke-width="8"/>
+ <circle class="arc" cx="40" cy="40" r="32" fill="none" stroke="${r.c||C.n}" stroke-width="8" stroke-dasharray="${L}" style="--c:${L};stroke-dashoffset:${L-l1}" transform="rotate(-90 40 40)"/>
+ <text x="40" y="${r.s?40:46}" text-anchor="middle" font-size="18" font-weight="700" fill="${r.tc||C.n}">${r.t}</text>
+ ${r.s?`<text x="40" y="56" text-anchor="middle" font-size="10.5" font-weight="600" fill="${C.mu}">${r.s}</text>`:''}</svg>`;
+}
+function card(k){
+ const d=k.d??1;
+ return `<div class="kpi ${k.st}"><div class="k-top"><span>${k.l}</span><small>${k.u}</small></div>
+ <div class="k-val" data-v="${k.v}" data-d="${d}">${fmt(k.v,d)}</div>
+ <span class="badge ${k.bc||''}">${k.b}</span>
+ <div class="k-bot"><div class="meta">${(k.m||[]).map(([a,b])=>`<span>${a}</span><b>${b}</b>`).join('')}</div>${ring(k.r)}</div></div>`;
+}
+function countUp(root){
+ if(RM||document.body.classList.contains('noanim')) return;
+ $$('.k-val',root).forEach(el=>{
+  const v=+el.dataset.v,d=+el.dataset.d,t0=performance.now(),dur=1100;
+  const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=fmt(v*e,d);if(k<1)requestAnimationFrame(step)};
+  el.textContent=fmt(0,d);requestAnimationFrame(step);
+ });
+}
+const svgO=(w,h)=>`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`;
+function gbar(el,o){
+ const w=el.clientWidth,h=el.clientHeight,m={t:30,r:8,b:40,l:8};
+ const all=o.groups.flatMap(g=>g.v).filter(v=>v!=null);let mx=Math.max(0,...all),mn=Math.min(0,...all);const sp=(mx-mn)||1;mx+=sp*.14;if(mn<0)mn-=sp*.17;
+ const ih=h-m.t-m.b,iw=w-m.l-m.r,Y=v=>m.t+(mx-v)/(mx-mn)*ih;
+ const n=o.series.length,gw=iw/o.groups.length,inner=gw*(o.inner||.84),slot=inner/n,bw=Math.min(slot*.8,o.maxBw||64);
+ let s=svgO(w,h)+`<line class="axis" x1="${m.l}" x2="${w-m.r}" y1="${Y(0)}" y2="${Y(0)}"/>`;
+ o.groups.forEach((g,gi)=>{
+  const gx=m.l+gi*gw+(gw-inner)/2;s+=`<g data-u="${g.u||'all'}">`;
+  g.v.forEach((v,si)=>{
+   const cx=gx+slot*si+slot/2,se=o.series[si];
+   if(v==null){s+=`<text class="gs" x="${cx}" y="${Y(0)-10}" text-anchor="middle" style="font-size:13px">Chưa có</text>`;return}
+   const y0=Y(0),yv=Y(v),top=Math.min(y0,yv),hh=Math.max(1.5,Math.abs(yv-y0));
+   s+=`<rect class="bar${v<0?' neg':''}" x="${cx-bw/2}" y="${top}" width="${bw}" height="${hh}" rx="3" fill="${se.c}" style="animation-delay:${gi*140+si*70}ms"/>`;
+   s+=`<text class="vl fade" x="${cx}" y="${v<0?top+hh+18:top-8}" text-anchor="middle" style="font-size:${o.fs||15}px;animation-delay:${450+gi*140+si*70}ms${se.hl?';font-weight:700;fill:'+C.gd:''}">${fmt(v,se.d??1)}</text>`;
+  });
+  s+=`<text class="gl" x="${m.l+gi*gw+gw/2}" y="${h-12}" text-anchor="middle">${g.l}</text></g>`;
+ });
+ el.innerHTML=s+'</svg>';
+}
+const SER=[{n:'KPI T11',c:C.gr,d:2},{n:'Ước TH T11',c:C.n,d:2},{n:'KPI T12',c:C.g,hl:1,d:2}];
+const lgH=a=>a.map(x=>`<span><i style="background:${x.c}"></i>${x.n}</span>`).join('');
+
+/* ===== SLIDE 1 ===== */
+function s1cards(f){
+ const sh=k=>K[k].sh1/K[k].cn*100;
+ if(f==='cn') return [
+  {l:'Sản lượng điện',u:'tr.kWh',v:K.sl.cn,d:2,st:'tgt',b:`${arrow(K.sl.cn,K11.sl.cn)} ${pct(K.sl.cn,K11.sl.cn)} so KPI T11`,m:[['SH1',fmt(K.sl.sh1,2)],['TB2',fmt(K.sl.tb2,2)],['KPI T11',fmt(K11.sl.cn,2)]],r:{split:sh('sl')}},
+  {l:'Doanh thu',u:'tỷ đồng',v:K.dt.cn,d:2,st:'tgt',b:`${arrow(K.dt.cn,K11.dt.cn)} ${pct(K.dt.cn,K11.dt.cn)} so KPI T11`,m:[['SH1',fmt(K.dt.sh1,2)],['TB2',fmt(K.dt.tb2,2)],['KPI T11',fmt(K11.dt.cn,2)]],r:{split:sh('dt')}},
+  {l:'LNST',u:'tỷ đồng',v:K.ln.cn,d:2,st:K.ln.cn<0?'neg':'pos',b:'Tổng 02 NMĐ',m:[['SH1',fmt(K.ln.sh1,2)],['TB2',fmt(K.ln.tb2,2)],['KPI T11',fmt(K11.ln.cn,2)]]},
+  {l:'SHN Sông Hậu 1',u:'kJ/kWh',v:K.shn.sh1,d:2,st:'tgt',b:'Bằng PPA',m:[['Ước TH T11',fmt(TH11.shn.sh1,2)],['Dư địa',fmt(K.shn.sh1-TH11.shn.sh1,2)]]},
+  {l:'SHN Thái Bình 2',u:'kJ/kWh',v:K.shn.tb2,d:0,st:'tgt',b:'Giữ như KPI T11',m:[['KPI T11',fmt(10450,0)]]},
+  taskCard('all')];
+ const p=f,shr=k=>fmt(K[k][p]/K[k].cn*100)+'%',isS=p==='sh1';
+ return [
+  {l:'Sản lượng điện',u:'tr.kWh',v:K.sl[p],d:2,st:'tgt',b:`${arrow(K.sl[p],K11.sl[p])} ${pct(K.sl[p],K11.sl[p])} so KPI T11`,m:[['KPI T11',fmt(K11.sl[p],2)],...(isS?[['Ước TH T11',fmt(TH11.sl.sh1,2)]]:[]),['Tỷ trọng CN',shr('sl')]]},
+  {l:'Doanh thu',u:'tỷ đồng',v:K.dt[p],d:2,st:'tgt',b:`${arrow(K.dt[p],K11.dt[p])} ${pct(K.dt[p],K11.dt[p])} so KPI T11`,m:[['KPI T11',fmt(K11.dt[p],2)],...(isS?[['Ước TH T11',fmt(TH11.dt.sh1,2)]]:[]),['Tỷ trọng CN',shr('dt')]]},
+  {l:'LNST',u:'tỷ đồng',v:K.ln[p],d:2,st:K.ln[p]<0?'neg':'pos',b:isS?`${arrow(K.ln[p],K11.ln[p])} ${sg(K.ln[p]-K11.ln[p],2)} so KPI T11`:'Theo FC 440,23 đ/kWh',m:[['KPI T11',fmt(K11.ln[p],2)],...(isS?[['Ước TH T11',fmt(TH11.ln.sh1,2)]]:[])]},
+  isS?{l:'Suất hao nhiệt',u:'kJ/kWh',v:K.shn.sh1,d:2,st:'tgt',b:'Bằng PPA',m:[['Ước TH T11',fmt(TH11.shn.sh1,2)],['Dư địa',fmt(K.shn.sh1-TH11.shn.sh1,2)]]}
+     :{l:'Suất hao nhiệt',u:'kJ/kWh',v:K.shn.tb2,d:0,st:'tgt',b:'Giữ như KPI T11',m:[['KPI T11',fmt(10450,0)]]},
+  {l:'Điện tự dùng',u:'%',v:K.td[p],d:2,st:'tgt',b:'Tại 100% tải RO',m:[['CS tinh S1, S2',fmt(K.cs[p][0],0)+' MW'],['Dầu đốt kèm',fmt(K.dau[p][0])+' g/kWh'],['Đá vôi',fmt(K.dv[p])+' g/kWh']]},
+  taskCard(p)];
+}
+function taskCard(p){
+ const g=p==='all'?null:p, sel=x=>g?x.g===g:true, n=cnt(sel), nw=cnt(x=>sel(x)&&!x.prev);
+ const m=g?[['Tiếp nối T11',n-nw],...(cnt(x=>sel(x)&&x.h==='moc')?[['Theo mốc',cnt(x=>sel(x)&&x.h==='moc')]]:[]),['Chung liên quan',cnt(x=>x.rel&&x.rel.includes(g))]]
+          :[['Chung',''+cnt(x=>x.g==='c')],['SH1',''+cnt(x=>x.g==='sh1')],['TB2',''+cnt(x=>x.g==='tb2')]];
+ return {l:g?'Nhiệm vụ riêng':'Nhiệm vụ trọng tâm',u:'nhiệm vụ',v:n,d:0,st:'tgt',b:`${nw} nhiệm vụ mới so T11`,m,r:{p:nw/n*100,t:`${nw}/${n}`,s:'mới',c:C.a,tc:C.ad}};
+}
+function opsHTML(){
+ const cell=(l,v,u,ch,cl)=>`<div><label>${l}</label><strong>${v}<small>${u}</small></strong><span class="chip ${cl}">${ch}</span></div>`;
+ return ['sh1','tb2'].map(p=>{
+  const sl=K.sl[p],cs=K.cs[p][0]+K.cs[p][1],pb=sl*1000/(DAYS*24),gb=K.dt[p]/sl*1000,gb11=K11.dt[p]/K11.sl[p]*1000,lk=K.ln[p]/sl*1000;
+  return `<div class="op" data-u="${p}"><div class="nm"><b>${p==='sh1'?'NMĐ Sông Hậu 1':'NMĐ Thái Bình 2'}</b><span>Quy đổi KPI tháng 12</span></div>
+  ${cell('Bình quân ngày',fmt(sl/DAYS,2),'tr.kWh',DAYS+' ngày','')}
+  ${cell('Công suất phát bq',fmt(pb),'MW',fmt(pb/cs*100)+'% CS tinh','')}
+  ${cell('Giá bán bq',fmt(gb),'đ/kWh','KPI T11 '+fmt(gb11),'')}
+  ${cell('LNST bq',sg(lk),'đ/kWh',lk<0?'Lỗ':'Lãi',lk<0?'warn':'good')}</div>`;
+ }).join('');
+}
+function s1(play){
+ const f=$('#s1').dataset.focus;$('#s1k').innerHTML=s1cards(f).map(card).join('');
+ ['#lg1','#lg2','#lg3'].forEach(id=>$(id).innerHTML=lgH(SER));
+ gbar($('#s1a'),{groups:[{u:'sh1',l:'NMĐ Sông Hậu 1',v:[K11.sl.sh1,TH11.sl.sh1,K.sl.sh1]},{u:'tb2',l:'NMĐ Thái Bình 2',v:[K11.sl.tb2,null,K.sl.tb2]}],series:SER});
+ gbar($('#s1b'),{groups:[{u:'sh1',l:'NMĐ Sông Hậu 1',v:[K11.dt.sh1,TH11.dt.sh1,K.dt.sh1]},{u:'tb2',l:'NMĐ Thái Bình 2',v:[K11.dt.tb2,null,K.dt.tb2]}],series:SER});
+ gbar($('#s1c'),{groups:[{u:'sh1',l:'NMĐ Sông Hậu 1',v:[K11.ln.sh1,TH11.ln.sh1,K.ln.sh1]},{u:'tb2',l:'NMĐ Thái Bình 2',v:[K11.ln.tb2,null,K.ln.tb2]}],series:SER});
+ $('#s1d').innerHTML=opsHTML();
+ if(play)countUp($('#s1'));
+}
+
+/* ===== SLIDE 2 ===== */
+function shnPlot(el){
+ const w=el.clientWidth,h=el.clientHeight,m={t:14,r:24,b:34,l:200},lo=9400,hi=10600;
+ const X=v=>m.l+(v-lo)/(hi-lo)*(w-m.l-m.r),rh=(h-m.t-m.b)/2;
+ const R=[{u:'sh1',n:'NMĐ Sông Hậu 1',k:K.shn.sh1,th:TH11.shn.sh1,c:C.n,kl:'KPI = PPA '+fmt(K.shn.sh1,2)},{u:'tb2',n:'NMĐ Thái Bình 2',k:K.shn.tb2,th:null,c:C.g,kl:'KPI '+fmt(K.shn.tb2,0)}];
+ let s=svgO(w,h);
+ for(let v=lo;v<=hi;v+=200){s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${h-m.b+4}" stroke="${C.so}" stroke-width="1.2"/><text class="gs" x="${X(v)}" y="${h-10}" text-anchor="middle">${fmt(v,0)}</text>`}
+ R.forEach((r,i)=>{
+  const y=m.t+rh*i+rh/2;
+  s+=`<g data-u="${r.u}"><text class="gl" x="0" y="${y-3}">${r.n}</text><text class="gs" x="0" y="${y+19}">tại cân than máy cấp</text>
+  <line x1="${X(lo)}" x2="${X(hi)}" y1="${y}" y2="${y}" stroke="#E7E9F1" stroke-width="12" stroke-linecap="round"/>`;
+  if(r.th!=null){const a=Math.min(r.k,r.th),b=Math.max(r.k,r.th),gc=r.th>r.k?C.a:C.gm;
+   s+=`<rect class="svhb" x="${X(a)}" y="${y-6}" width="${X(b)-X(a)}" height="12" fill="${gc}"/>`}
+  s+=`<rect x="${X(r.k)-2.5}" y="${y-20}" width="5" height="40" rx="2" fill="${r.c}"/>
+  <text x="${X(r.k)}" y="${y+40}" text-anchor="middle" style="font-size:16px;font-weight:700;fill:${r.c}">${r.kl}</text>`;
+  if(r.th!=null) s+=`<circle class="fade" cx="${X(r.th)}" cy="${y}" r="9" fill="#fff" stroke="${C.nd}" stroke-width="3" style="animation-delay:.5s"/>
+  <text class="vl fade" x="${X(r.th)}" y="${y-24}" text-anchor="middle" style="animation-delay:.6s">Ước TH T11 ${fmt(r.th,2)}</text>`;
+  else s+=`<text class="gs" x="${X(r.k)-18}" y="${y-24}" text-anchor="end">Chưa có số liệu TH tháng 11</text>`;
+  s+='</g>';
+ });
+ el.innerHTML=s+'</svg>';
+}
+function shnStats(){
+ const k=K.shn.sh1,t=TH11.shn.sh1,d=k-t;
+ return `<div class="sst" data-u="sh1"><strong style="color:${d>=0?C.gd:C.ad}">${sg(d,2)}<small>kJ/kWh</small></strong>
+  <div><span>KPI − ước TH T11 SH1 (${pct(k,t,2)})</span><span class="chip ${d>=0?'good':'warn'}">${d>=0?'TH T11 đã thấp hơn KPI':'Cần giảm '+fmt(-d,2)+' kJ/kWh'}</span></div></div>
+ <div class="sst" data-u="tb2"><strong style="color:${C.n}">${fmt(K.shn.tb2,0)}<small>kJ/kWh</small></strong>
+  <div><span>KPI TB2, giữ như tháng 11</span><span class="chip na">Chưa có số liệu TH T11</span></div></div>`;
+}
+function dmHTML(){
+ const rows=[
+  {l:'Tỷ lệ điện tự dùng',s:'% · tại 100% tải RO · 02 tổ máy',v:{sh1:[K.td.sh1],tb2:[K.td.tb2]},th:TH11.td.sh1,d:2,td:2,dir:-1,lb:['']},
+  {l:'Công suất tinh',s:'MW · từng tổ máy',v:K.cs,th:TH11.cs.sh1,d:0,td:2,dir:1,lb:['S1','S2']},
+  {l:'Dầu đốt kèm',s:'g/kWh · từng tổ máy',v:K.dau,th:TH11.dau.sh1,d:1,td:3,dir:-1,lb:['S1','S2']},
+  {l:'Suất tiêu hao đá vôi',s:'g/kWh · cả nhà máy',v:{sh1:[K.dv.sh1],tb2:[K.dv.tb2]},th:TH11.dv.sh1,d:1,td:2,dir:-1,lb:['']}];
+ const hd=`<div class="dmr hd2"><div></div><div data-u="sh1"><b style="color:${C.n};border-color:${C.n}">NMĐ Sông Hậu 1</b></div><div data-u="tb2"><b style="color:${C.gd};border-color:${C.g}">NMĐ Thái Bình 2</b></div></div>`;
+ return hd+rows.map((r,ri)=>{
+  const mx=Math.max(...r.v.sh1,...r.v.tb2)*1.12;
+  const cellH=(p,c)=>`<div class="dmc" data-u="${p}">${r.v[p].map((v,i)=>{
+   let th='';
+   if(p==='sh1'){const t=r.th[i],ok=(t-v)*r.dir>=0;th=`<span class="thv ${ok?'ok':'bad'}">TH T11 ${fmt(t,r.td)}</span>`}
+   return `<div class="dmb"><label>${r.lb[i]}</label><div class="trk"><i class="hb" style="width:calc((100% - 230px) * ${v/mx});background:${c};animation-delay:${ri*120+i*60}ms"></i><em>${fmt(v,r.d)}</em>${th}</div></div>`}).join('')}</div>`;
+  return `<div class="dmr"><div class="ml"><b>${r.l}</b><span>${r.s}</span></div>${cellH('sh1',C.n)}${cellH('tb2',C.g)}</div>`;
+ }).join('');
+}
+function s2(){
+ shnPlot($('#s2a'));$('#s2s').innerHTML=shnStats();$('#s2b').innerHTML=dmHTML();
+}
+
+/* ===== SLIDE 3 ===== */
+const F3={h:'all',c:null};
+const ORG=['TM','KTATMT','TCHC','KTKH','Tổ rà soát','02 NMĐ'];
+const FT={all:()=>true,new:x=>!x.prev,tx:x=>x.h==='tx',na:x=>x.h==='na'};
+function s3(){
+ const T=TASKS.filter(x=>x.g==='c'),n=T.length,ch=k=>T.filter(x=>x.h===k).length,nw=T.filter(x=>!x.prev).length;
+ const H=[['all','Tất cả',n],['new','Mới so T11',nw],['tx','Thường xuyên',ch('tx')],['na','Chưa ghi hạn',ch('na')]];
+ $('#s3tabs').innerHTML=H.map(([k,l,c])=>`<button data-h="${k}" class="${F3.h===k?'on':''}">${l}<small>${c}</small></button>`).join('');
+ const seg=[['tx','Thường xuyên',C.g,'#fff'],['dl','Hạn '+T.find(x=>x.h==='dl').hd,C.a,'#fff'],['na','Chưa ghi hạn',C.gr,C.nd]];
+ const org=[...ORG.map(o=>[o,T.filter(x=>x.c.includes(o)).length]),['—',T.filter(x=>!x.c.length).length]];
+ const kl=KLO.map(k=>[k,T.filter(x=>x.kl===k).length]).filter(x=>x[1]);
+ $('#s3s').innerHTML=`<div class="sb"><h4>Nhiệm vụ chung</h4><div class="big"><strong>${n}</strong><span>nhiệm vụ · ${nw} mới</span></div></div>
+ <div class="sb"><h4>Theo thời hạn</h4><div class="hbar">${seg.map(([k,l,c,tc])=>`<div class="hb" style="flex:${ch(k)};background:${c};color:${tc}">${ch(k)}</div>`).join('')}</div>
+  <div class="hlg">${seg.map(([k,l,c])=>`<span><i style="background:${c}"></i>${l} <b>${ch(k)}</b></span>`).join('')}</div></div>
+ <div class="sb"><h4>Theo đơn vị chủ trì · căn cứ: ${kl.map(([k,c])=>`${KLS[k]} (${c})`).join(', ')}, không ghi (${T.filter(x=>!x.kl).length})</h4><div class="cchips">${org.map(([o,c])=>`<button data-c="${o}" class="${F3.c===o?'on':''}">${o==='—'?'Chưa ghi đơn vị':o}<b>${c}</b></button>`).join('')}</div></div>`;
+ $('#s3t').innerHTML=`<colgroup><col style="width:64px"><col><col style="width:330px"><col style="width:128px"><col style="width:150px"><col style="width:142px"><col style="width:148px"><col style="width:180px"></colgroup>
+ <thead><tr><th>STT</th><th>Nhiệm vụ</th><th>Mục tiêu / Kết quả</th><th>Chủ trì</th><th>Phối hợp</th><th>Thời hạn</th><th>So KPI T11</th><th>Căn cứ</th></tr></thead>
+ <tbody>${T.map(x=>`<tr data-h="${x.h}" data-n="${x.prev?0:1}" data-c="${x.c.length?x.c.join('|'):'—'}"><td class="id">${x.id}</td><td>${x.t}</td><td class="sp">${x.sp}</td><td class="ctd">${x.c.length?x.c.join(' · '):'—'}</td><td class="ph">${x.ph||'—'}</td><td><span class="chip ${x.h}">${hl(x)}</span></td><td>${pv(x)}</td><td class="kl">${x.kl?KL[x.kl]:'—'}</td></tr>`).join('')}</tbody>`;
+ $$('#s3tabs button').forEach(b=>b.onclick=()=>{F3.h=b.dataset.h;$$('#s3tabs button').forEach(x=>x.classList.toggle('on',x===b));s3f()});
+ $$('#s3s .cchips button').forEach(b=>b.onclick=()=>{F3.c=F3.c===b.dataset.c?null:b.dataset.c;$$('#s3s .cchips button').forEach(x=>x.classList.toggle('on',x.dataset.c===F3.c));s3f()});
+ s3f();
+}
+function s3f(){
+ const T=TASKS.filter(x=>x.g==='c');
+ $$('#s3t tbody tr').forEach((r,i)=>{const x=T[i],ok=FT[F3.h](x)&&(F3.c===null||r.dataset.c.split('|').includes(F3.c));r.classList.toggle('dim',!ok)});
+}
+
+/* ===== SLIDE 4 ===== */
+function ptHTML(x,c){
+ return `<div class="pt"><div class="no" style="background:${c}">${x.id}</div><div><h4>${x.t}</h4><p>Mục tiêu: ${x.sp}</p></div>
+ <div class="rt">${x.c.length?`<span class="chip ct">${x.c.join(' · ')}</span>`:`<span class="chip na">Chưa ghi đơn vị</span>`}<span class="chip ${x.h}">${hl(x)}</span>${pv(x)}
+ <span class="nt">${[x.ph?'Phối hợp: '+x.ph:'',x.kl?KLS[x.kl]:''].filter(Boolean).join(' · ')||'&nbsp;'}</span></div></div>`;
+}
+function plantPanel(p){
+ const nm=p==='sh1'?'NMĐ Sông Hậu 1':'NMĐ Thái Bình 2',sec=p==='sh1'?'3.3':'3.2',c=p==='sh1'?C.n:C.g;
+ const T=TASKS.filter(x=>x.g===p),RL=TASKS.filter(x=>x.rel&&x.rel.includes(p));
+ return `<div class="pn" data-u="${p}"><div class="pn-h"><h3 style="color:${p==='sh1'?C.n:C.gd}">${nm}<small>mục ${sec} · ${T.length} nhiệm vụ</small></h3><div class="lg"><span>Mới so T11: <b style="color:${C.ad}">${T.filter(x=>!x.prev).length}</b></span></div></div>
+ ${T.map(x=>ptHTML(x,c)).join('')}
+ <div class="rel"><h5>Nhiệm vụ chung liên quan trực tiếp</h5><ul>${RL.map(x=>`<li><b>${x.id}</b><span>${x.sp}</span>${pv(x)}</li>`).join('')}</ul></div></div>`;
+}
+function s4(){
+ $('#s4a').innerHTML=plantPanel('sh1')+plantPanel('tb2');
+ const col=[['t12','Tháng 12/2026',C.a,C.ad],['q4','Quý IV/2026',C.g,C.gd],['ot','Mốc khác',C.nm,C.n]];
+ $('#s4b').innerHTML=col.map(([k,l,c,tc])=>{const M=MS.filter(x=>x.p===k);
+  return `<div class="tlc"><h5 style="color:${tc};border-color:${c}">${l}<small>${M.length} việc</small></h5>${M.map(x=>`<div class="ms"><i style="background:${c}">${x.n}</i><div><b>${x.t}</b><span>${x.a}${x.note?` · <em class="msn ${x.n===5?'w':''}">${x.note}</em>`:''}</span></div></div>`).join('')}</div>`}).join('');
+}
+
+/* ===== ĐIỀU HƯỚNG ===== */
+const slides=$$('.slide'),R=[s1,s2,s3,s4];let cur=-1;
+$$('.logo').forEach(el=>el.innerHTML=LOGO_SRC?`<img src="${LOGO_SRC}" alt="PVPGB">`:`<div class="lt"><b>PVPGB</b><span>Chi nhánh Phát điện Dầu khí</span></div>`);
+$('#dots').innerHTML=slides.map((_,i)=>`<i data-i="${i}" title="Slide ${i+1}"></i>`).join('');
+function go(i){
+ i=Math.max(0,Math.min(slides.length-1,i));if(i===cur)return;cur=i;
+ slides.forEach((s,k)=>s.classList.toggle('on',k===i));$$('#dots i').forEach((d,k)=>d.classList.toggle('on',k===i));
+ R[i](true);
+}
+[['#s1',0],['#s2',1],['#s4',3]].forEach(([id,idx])=>$$(id+' .tabs button').forEach(b=>b.onclick=()=>{
+ $$(id+' .tabs button').forEach(x=>x.classList.toggle('on',x===b));$(id).dataset.focus=b.dataset.u;R[idx](true);
+}));
+$('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
+$('#dots').onclick=e=>{if(e.target.dataset.i)go(+e.target.dataset.i)};
+document.addEventListener('keydown',e=>{
+ if(['ArrowRight','PageDown'].includes(e.key)){go(cur+1);e.preventDefault()}
+ else if(['ArrowLeft','PageUp'].includes(e.key)){go(cur-1);e.preventDefault()}
+ else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}
+});
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);$('#stage').style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener('resize',fit);fit();
+addEventListener('beforeprint',()=>{document.body.classList.add('noanim');R.forEach(f=>f(false))});
+addEventListener('afterprint',()=>document.body.classList.remove('noanim'));
+R.forEach(f=>f(false));go(0);
+</script>
+</body>
+</html>
